@@ -1,0 +1,9 @@
+{{- if .Values.ingress.enabled }}
+Open https://{{ .Values.ingress.host }}/
+{{- else }}
+Open the Time Machine through a port-forward:
+
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "tm.name" . }} 8080:{{ .Values.service.port }}
+
+then http://localhost:8080/
+{{- end }}

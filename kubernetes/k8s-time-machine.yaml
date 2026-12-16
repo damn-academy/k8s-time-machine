@@ -1,0 +1,61 @@
+# The Kubernetes Time Machine without Helm:
+#   kubectl apply -f kubernetes/k8s-time-machine.yaml
+#   kubectl -n k8s-time-machine port-forward svc/k8s-time-machine 8080:80
+# then open http://localhost:8080/. For an Ingress with TLS use the Helm chart
+# in chart/k8s-time-machine or add one in front of the Service.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: k8s-time-machine
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: k8s-time-machine
+  namespace: k8s-time-machine
+  labels: {app.kubernetes.io/name: k8s-time-machine}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: k8s-time-machine}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: k8s-time-machine}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: web
+          image: ghcr.io/damn-academy/k8s-time-machine:0.1.0
+          ports:
+            - {name: http, containerPort: 8080}
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 20m, memory: 32Mi}
+            limits: {memory: 128Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: tmp, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: k8s-time-machine
+  namespace: k8s-time-machine
+  labels: {app.kubernetes.io/name: k8s-time-machine}
+spec:
+  selector: {app.kubernetes.io/name: k8s-time-machine}
+  ports:
+    - {name: http, port: 80, targetPort: http}
