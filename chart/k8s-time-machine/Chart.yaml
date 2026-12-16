@@ -1,0 +1,11 @@
+apiVersion: v2
+name: k8s-time-machine
+description: Kubernetes Time Machine, every Kubernetes version since 2014 with a sandbox that runs its control plane in the browser
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/damn-academy/k8s-time-machine
+sources:
+  - https://github.com/damn-academy/k8s-time-machine
+  - https://github.com/damn-academy/devops-trainer
+license: Apache-2.0

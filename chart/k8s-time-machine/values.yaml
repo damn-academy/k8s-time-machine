@@ -1,0 +1,35 @@
+# nginx with the Time Machine pages and every version build
+# (ghcr.io/damn-academy/k8s-time-machine), multi-arch (linux/amd64, linux/arm64).
+image:
+  repository: ghcr.io/damn-academy/k8s-time-machine
+  tag: ""                      # default: the chart's appVersion
+  digest: ""                   # sha256:… pins the image
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+replicas: 1
+
+# The server only sends static files; the control planes run in the
+# visitors' browsers.
+resources:
+  requests: {cpu: 20m, memory: 32Mi}
+  limits: {memory: 128Mi}
+
+service:
+  type: ClusterIP
+  port: 80
+
+# An Ingress for https://<host>/. The pages need a secure context (HTTPS or
+# localhost) for WebAssembly threads and Cache Storage, so give it TLS.
+ingress:
+  enabled: false
+  className: ""
+  host: ""                     # time-machine.example.com
+  annotations: {}              # cert-manager.io/cluster-issuer: letsencrypt-prod
+  tls:
+    enabled: true
+    secretName: ""             # default: <release>-tls
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

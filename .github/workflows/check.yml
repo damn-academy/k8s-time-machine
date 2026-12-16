@@ -1,0 +1,24 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - run: helm lint chart/k8s-time-machine
+      - run: helm template tm chart/k8s-time-machine --set ingress.enabled=true --set ingress.host=tm.example.com > /dev/null
+      - run: docker compose -f compose.yaml config --quiet
+      - name: the manifest and the chart name the same image tag
+        run: |
+          app=$(sed -n 's/^appVersion: *"*\([^"]*\)"*$/\1/p' chart/k8s-time-machine/Chart.yaml)
+          grep -q "k8s-time-machine:$app\$" kubernetes/k8s-time-machine.yaml
+          grep -q "TM_VERSION:-$app}" compose.yaml
