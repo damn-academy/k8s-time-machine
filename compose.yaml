@@ -2,7 +2,7 @@
 # open http://localhost:8080/. TM_VERSION picks the image tag.
 services:
   time-machine:
-    image: ghcr.io/damn-academy/k8s-time-machine:${TM_VERSION:-0.1.0}
+    image: ghcr.io/damn-academy/k8s-time-machine:${TM_VERSION:-0.2.0}
     restart: unless-stopped
     ports:
       - "${TM_PORT:-8080}:8080"

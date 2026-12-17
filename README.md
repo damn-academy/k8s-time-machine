@@ -1,6 +1,6 @@
 # Kubernetes Time Machine
 
-The Kubernetes Time Machine runs every minor version of Kubernetes from v0.2 (September 2014) to v1.37 (August 2026) in a browser tab. Each of the 58 versions has a sandbox with that version's own etcd, API server, controller manager and scheduler, compiled to WebAssembly, and the command-line tool of its time: `kubecfg` in 2014, `kubectl` from v0.5 on. Three nodes are emulated in JavaScript: they talk to the control plane the way the kubelet of that version did, without running containers, so pods become Running and job pods Succeeded. Ten tasks, such as running three replicas or rolling out a new image, show how the same job was done in different years. A functionality map places 165 features on the timeline, a comparison page puts any versions side by side, and a landscape page connects cloud native projects to the features they rely on. The interface is in English and Russian.
+The Kubernetes Time Machine runs every minor version of Kubernetes from v0.2 (September 2014) to v1.38 (December 2026) in a browser tab. Each of the 59 versions has a sandbox with that version's own etcd, API server, controller manager and scheduler, compiled to WebAssembly, and the command-line tool of its time: `kubecfg` in 2014, `kubectl` from v0.5 on. Three nodes are emulated in JavaScript: they talk to the control plane the way the kubelet of that version did, without running containers, so pods become Running and job pods Succeeded. Ten tasks, such as running three replicas or rolling out a new image, show how the same job was done in different years. A functionality map places 166 features on the timeline, a comparison page puts any versions side by side, and a landscape page connects cloud native projects to the features they rely on. The interface is in English and Russian.
 
 The Time Machine is part of [damn.academy](https://damn.academy/en/time-machine), where it runs in public. This repository lets you run your own copy: on a laptop, on a server without internet access, or in a Kubernetes cluster.
 
@@ -11,7 +11,7 @@ The Time Machine is part of [damn.academy](https://damn.academy/en/time-machine)
 ## Run it with Docker
 
 ```sh
-docker run --rm -p 8080:8080 ghcr.io/damn-academy/k8s-time-machine:0.1.0
+docker run --rm -p 8080:8080 ghcr.io/damn-academy/k8s-time-machine:0.2.0
 ```
 
 Then open <http://localhost:8080/>, pick a version and press its start button. The image runs nginx as a non-root user on port 8080. Everything the pages need is inside the image, so the browser makes no requests to other sites, and a copy keeps working on a network without internet access.
@@ -52,7 +52,7 @@ Without an Ingress, `helm install time-machine chart/k8s-time-machine` and the p
 
 ## Resources
 
-The server only sends static files. The image is 805 MB, of which 753 MB are the compressed builds of the 58 versions and 3 MB the pages. nginx used 8 MiB of memory in our runs; the chart requests 32 MiB and limits the container to 128 MiB.
+The server only sends static files. The image is 830 MB, of which 815 MB are the compressed builds of the 59 versions and 3 MB the pages. nginx used 8 MiB of memory in our runs; the chart requests 32 MiB and limits the container to 128 MiB.
 
 The control plane runs in the visitor's browser, so the visitor's computer needs the memory. We measured it on 16 December 2026 in headless Chromium on Linux: each version was started in a fresh tab, the first command of its era listed the nodes, and a pod was created and became Running. The page alone took about 200 MB.
 
@@ -74,7 +74,8 @@ Images are built for linux/amd64 and linux/arm64 and published to `ghcr.io/damn-
 
 | Tag | What it is |
 |---|---|
-| `0.1.0`, `0.1`, `latest` | A release, built from the tag `k8s-time-machine-v0.1.0` of the source repository |
+| `0.2.0`, `0.2`, `latest` | The latest release, built from the tag `k8s-time-machine-v0.2.0` of the source repository; it adds Kubernetes v1.38 |
+| `0.1.0`, `0.1` | The first release, with the versions up to v1.37 |
 | `main` | The latest commit of the source repository that changed the Time Machine |
 | `sha-<commit>` | A specific commit of the source repository |
 
@@ -89,11 +90,11 @@ docker build -f tools/time-machine/standalone/Dockerfile -t k8s-time-machine .
 docker run --rm -p 8080:8080 k8s-time-machine
 ```
 
-The build compiles the pages and downloads the version builds published on damn.academy, about 790 MB. [fetch-builds.sh](https://github.com/damn-academy/devops-trainer/blob/main/tools/time-machine/standalone/fetch-builds.sh) decompresses every build and compares its SHA-256 with the name it is published under, so a damaged download fails the build. Two build arguments change what goes into the image: `TM_VERSIONS="v0.2 v1.36"` keeps only the listed versions, and `TM_SITE` names another site that serves the builds in the same layout. For both architectures at once:
+The build compiles the pages and downloads the version builds published on damn.academy, about 815 MB. [fetch-builds.sh](https://github.com/damn-academy/devops-trainer/blob/main/tools/time-machine/standalone/fetch-builds.sh) decompresses every build and compares its SHA-256 with the name it is published under, so a damaged download fails the build. Two build arguments change what goes into the image: `TM_VERSIONS="v0.2 v1.36"` keeps only the listed versions, and `TM_SITE` names another site that serves the builds in the same layout. For both architectures at once:
 
 ```sh
 docker buildx build --platform linux/amd64,linux/arm64 \
-  -f tools/time-machine/standalone/Dockerfile -t registry.example.com/k8s-time-machine:0.1.0 --push .
+  -f tools/time-machine/standalone/Dockerfile -t registry.example.com/k8s-time-machine:0.2.0 --push .
 ```
 
 The version builds themselves come from the Kubernetes sources of each release. [tools/time-machine/build.sh](https://github.com/damn-academy/devops-trainer/blob/main/tools/time-machine/build.sh) builds one version, and [publish.mjs](https://github.com/damn-academy/devops-trainer/blob/main/tools/time-machine/publish.mjs) compresses the builds into the layout the pages read.
